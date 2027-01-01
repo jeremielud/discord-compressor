@@ -51,7 +51,7 @@ private:
     qint64 m_maxBytes = 0;
     MediaInfo m_info;
     EncodePlan m_plan;
-    bool m_toneMap = false;
+    enum { NoToneMap, ScaleToneMap, ZscaleToneMap } m_toneMap = NoToneMap;
     bool m_running = false;
     int m_pass = 0;
     int m_attempt = 0;

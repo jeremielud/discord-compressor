@@ -45,7 +45,7 @@ void Encoder::start(const QString &input, qint64 maxBytes)
     m_maxBytes = maxBytes;
     m_attempt = 0;
     m_pass = 0;
-    m_toneMap = false;
+    m_toneMap = NoToneMap;
 
     m_ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
     const QString ffprobe = QStandardPaths::findExecutable(QStringLiteral("ffprobe"));
@@ -82,10 +82,19 @@ void Encoder::start(const QString &input, qint64 maxBytes)
             startPass(1);
             return;
         }
-        // HDR shown as is looks washed out. Not every ffmpeg build has the filter that converts it.
-        run(m_ffmpeg, {"-hide_banner", "-filters"}, [this] {
-            m_toneMap = m_stdout.contains(" zscale ") && m_stdout.contains(" tonemap ");
-            startPass(1);
+        // HDR shown as is looks washed out. Recent versions of ffmpeg convert it while scaling, older
+        // ones need zscale, which is not in every build. With neither, the HDR tags are kept.
+        run(m_ffmpeg, {"-hide_banner", "-h", "filter=scale"}, [this] {
+            if (m_stdout.contains(" out_transfer ")) {
+                m_toneMap = ScaleToneMap;
+                startPass(1);
+                return;
+            }
+            run(m_ffmpeg, {"-hide_banner", "-filters"}, [this] {
+                if (m_stdout.contains(" zscale ") && m_stdout.contains(" tonemap "))
+                    m_toneMap = ZscaleToneMap;
+                startPass(1);
+            });
         });
     });
 }
@@ -132,18 +141,23 @@ void Encoder::startPass(int pass)
     QStringList filters;
     if (m_plan.fpsReduced)
         filters << QStringLiteral("fps=%1").arg(m_plan.fps, 0, 'f', 3);
-    if (m_toneMap)
+    if (m_toneMap == ZscaleToneMap)
         filters << "zscale=t=linear:npl=100" << "format=gbrpf32le" << "zscale=p=bt709"
                 << "tonemap=hable:desat=0" << "zscale=t=bt709:m=bt709:r=tv";
-    filters << QStringLiteral("scale=%1:%2:flags=lanczos").arg(m_plan.width).arg(m_plan.height)
-            << "format=yuv420p";
+    QString scale = QStringLiteral("scale=%1:%2:flags=lanczos").arg(m_plan.width).arg(m_plan.height);
+    if (m_toneMap == ScaleToneMap)
+        scale += ":out_transfer=bt709:out_primaries=bt709:out_color_matrix=bt709:out_range=tv:intent=perceptual";
+    filters << scale << "format=yuv420p";
 
     QStringList args{"-v", "error", "-nostats", "-progress", "pipe:1", "-y", "-i", m_input,
                      "-map", QStringLiteral("0:%1").arg(m_info.videoIndex),
                      "-vf", filters.join(QLatin1Char(',')),
+                     // Both passes must see the same frames. By default the "null" output of the first
+                     // one counts them differently, and ffmpeg 6 then fails or hangs.
+                     "-fps_mode", "vfr",
                      "-c:v", "libx264", "-preset", "slow",
                      "-b:v", QStringLiteral("%1k").arg(m_plan.videoKbps),
-                     "-pass", QString::number(pass), "-passlogfile", m_passLogs->filePath("x264")};
+                     "-pass:v", QString::number(pass), "-passlogfile:v", m_passLogs->filePath("x264")};
     if (pass == 1) {
         args << "-an" << "-f" << "null" << QProcess::nullDevice();
     } else {

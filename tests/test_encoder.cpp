@@ -82,6 +82,13 @@ private slots:
         QVERIFY(!in.isEmpty());
         const Result r = encode(in, 300'000);
         QVERIFY2(r.outcome == Encoder::Done, qPrintable(r.message));
+        list.start("ffmpeg", {"-hide_banner", "-filters"});
+        list.waitForFinished();
+        const bool zscale = list.readAllStandardOutput().contains(" zscale ");
+        list.start("ffmpeg", {"-hide_banner", "-h", "filter=scale"});
+        list.waitForFinished();
+        if (!zscale && !list.readAllStandardOutput().contains(" out_transfer "))
+            QSKIP("this ffmpeg cannot convert HDR");
         QVERIFY(!probe(r.path, "stream=color_transfer").contains("smpte2084"));
     }
     void cancelLeavesNothing()

@@ -48,7 +48,7 @@ It needs a 64-bit PC and glibc 2.36 or later (2022). On Void musl and Alpine, bu
 
 Then, in the source folder, run `./install.sh` to install in `~/.local`, or `./install.sh /usr/local` as an administrator.
 
-ffmpeg must include the x264 encoder. The one that comes with Fedora does not, hence RPM Fusion; on openSUSE, take it from Packman.
+ffmpeg 5.1 or later is needed, with the x264 encoder. The one that comes with Fedora does not, hence RPM Fusion; on openSUSE, take it from Packman.
 
 To run the tests: `cmake -B build && cmake --build build && ctest --test-dir build`. They run on every system in this table each time the code changes.
 
@@ -72,6 +72,7 @@ Megabytes are counted as 1,000,000 bytes, so the result fits whichever way Disco
 
 - Only the first audio track is kept. In OBS, record your full mix on track 1.
 - Subtitles are not kept.
+- Converting HDR needs a recent ffmpeg, or one built with zscale. Without it (Void, for now), HDR videos may look washed out.
 - At 20 MB, a video of more than about 30 minutes is refused, because nothing watchable would be left.
 
 ## License

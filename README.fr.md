@@ -48,12 +48,13 @@ Il faut un PC 64 bits et glibc 2.36 ou plus récente (2022). Sous Void musl et A
 
 Puis, dans le dossier des sources, lance `./install.sh` pour installer dans `~/.local`, ou `./install.sh /usr/local` en administrateur.
 
-ffmpeg doit contenir l'encodeur x264. Celui de Fedora ne l'a pas, d'où RPM Fusion ; sous openSUSE, prends celui de Packman.
+Il faut ffmpeg 5.1 ou plus récent, avec l'encodeur x264. Celui de Fedora ne l'a pas, d'où RPM Fusion ; sous openSUSE, prends celui de Packman.
 
 ## À savoir
 
 - Seule la première piste audio est gardée. Dans OBS, enregistre le mélange complet sur la piste 1.
 - Les sous-titres ne sont pas gardés.
+- Convertir le HDR demande un ffmpeg récent, ou compilé avec zscale. Sans cela (Void, pour l'instant), les vidéos HDR peuvent paraître délavées.
 - À 20 Mo, une vidéo de plus de 30 minutes environ est refusée : il n'en resterait rien de regardable.
 
 ## Licence
