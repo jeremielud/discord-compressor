@@ -17,7 +17,7 @@ jobs:
       - name: Build
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
       - name: Test
-        run: ctest --test-dir build --output-on-failure
+        run: sh .github/test.sh build
       - name: Package
         run: cd build && cpack -G DEB
       - name: Install the package and start it
@@ -46,7 +46,7 @@ jobs:
         run: |
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
           cmake --build build
-          ctest --test-dir build --output-on-failure
+          sh .github/test.sh build
           DESTDIR="$PWD/AppDir" cmake --install build
       - name: Package
         run: |

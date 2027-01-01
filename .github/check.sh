@@ -4,6 +4,6 @@ set -eu
 src=$1
 cmake -S "$src" -B /tmp/build
 cmake --build /tmp/build --parallel 4
-QT_LOGGING_TO_CONSOLE=1 ctest --test-dir /tmp/build --output-on-failure
+sh "$src/.github/test.sh" /tmp/build
 BUILD_DIR=/tmp/build-install "$src/install.sh" /tmp/installed
 QT_QPA_PLATFORM=offscreen /tmp/installed/bin/discord-compressor --version
