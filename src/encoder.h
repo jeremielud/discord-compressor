@@ -37,6 +37,7 @@ signals:
 
 private:
     void run(const QString &program, const QStringList &args, std::function<void()> next);
+    void chooseToneMap();
     void startPass(int pass);
     void checkSize();
     void readProgress();

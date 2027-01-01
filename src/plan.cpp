@@ -30,6 +30,11 @@ double comfortableKbps(double width, double height, double fps)
 
 } // namespace
 
+bool MediaInfo::isHdrTransfer(const QString &name)
+{
+    return name == QLatin1String("smpte2084") || name == QLatin1String("arib-std-b67");
+}
+
 QString MediaInfo::parse(const QByteArray &json, MediaInfo &out)
 {
     out = MediaInfo();
@@ -57,7 +62,9 @@ QString MediaInfo::parse(const QByteArray &json, MediaInfo &out)
             out.height = s.value(QStringLiteral("height")).toInt();
             out.fps = fraction(s.value(QStringLiteral("avg_frame_rate")).toString());
             const QString transfer = s.value(QStringLiteral("color_transfer")).toString();
-            out.hdr = transfer == QLatin1String("smpte2084") || transfer == QLatin1String("arib-std-b67");
+            out.hdr = isHdrTransfer(transfer);
+            out.maybeHdr = (transfer.isEmpty() || transfer == QLatin1String("unknown"))
+                && pixelFormat.contains(QLatin1String("10"));
             const QJsonArray sideData = s.value(QStringLiteral("side_data_list")).toArray();
             for (const QJsonValue &side : sideData) {
                 const int rotation = side.toObject().value(QStringLiteral("rotation")).toInt();

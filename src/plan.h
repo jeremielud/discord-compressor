@@ -14,8 +14,10 @@ struct MediaInfo
     int height = 0;
     double fps = 0;
     bool hdr = false;
+    bool maybeHdr = false; // more than 8 bits, and the file does not say
     bool playable = false; // already in a format Discord plays in the chat
 
+    static bool isHdrTransfer(const QString &name);
     // Returns an empty string on success, otherwise a message for the user.
     static QString parse(const QByteArray &ffprobeJson, MediaInfo &out);
 };

@@ -54,7 +54,7 @@ void Encoder::start(const QString &input, qint64 maxBytes)
         return;
     }
 
-    run(ffprobe, {"-v", "error", "-of", "json", "-show_format", "-show_streams", m_input}, [this] {
+    run(ffprobe, {"-v", "error", "-of", "json", "-show_format", "-show_streams", m_input}, [this, ffprobe] {
         const QString error = MediaInfo::parse(m_stdout, m_info);
         if (!error.isEmpty()) {
             finish(Failed, {}, error);
@@ -78,23 +78,37 @@ void Encoder::start(const QString &input, qint64 maxBytes)
             return;
         }
         emit planned(m_plan.summary());
-        if (!m_info.hdr) {
+        if (!m_info.maybeHdr) {
+            chooseToneMap();
+            return;
+        }
+        // Some files only say that they are HDR inside the pictures: look at the first one.
+        run(ffprobe, {"-v", "error", "-select_streams", QString::number(m_info.videoIndex), "-read_intervals", "%+#1",
+                      "-show_entries", "frame=color_transfer", "-of", "default=nw=1:nk=1", m_input}, [this] {
+            m_info.hdr = MediaInfo::isHdrTransfer(QString::fromUtf8(m_stdout).section('\n', 0, 0).trimmed());
+            chooseToneMap();
+        });
+    });
+}
+
+// HDR shown as is looks washed out. Recent versions of ffmpeg convert it while scaling, older
+// ones need zscale, which is not in every build. With neither, the HDR tags are kept.
+void Encoder::chooseToneMap()
+{
+    if (!m_info.hdr) {
+        startPass(1);
+        return;
+    }
+    run(m_ffmpeg, {"-hide_banner", "-h", "filter=scale"}, [this] {
+        if (m_stdout.contains(" out_transfer ")) {
+            m_toneMap = ScaleToneMap;
             startPass(1);
             return;
         }
-        // HDR shown as is looks washed out. Recent versions of ffmpeg convert it while scaling, older
-        // ones need zscale, which is not in every build. With neither, the HDR tags are kept.
-        run(m_ffmpeg, {"-hide_banner", "-h", "filter=scale"}, [this] {
-            if (m_stdout.contains(" out_transfer ")) {
-                m_toneMap = ScaleToneMap;
-                startPass(1);
-                return;
-            }
-            run(m_ffmpeg, {"-hide_banner", "-filters"}, [this] {
-                if (m_stdout.contains(" zscale ") && m_stdout.contains(" tonemap "))
-                    m_toneMap = ZscaleToneMap;
-                startPass(1);
-            });
+        run(m_ffmpeg, {"-hide_banner", "-filters"}, [this] {
+            if (m_stdout.contains(" zscale ") && m_stdout.contains(" tonemap "))
+                m_toneMap = ZscaleToneMap;
+            startPass(1);
         });
     });
 }
