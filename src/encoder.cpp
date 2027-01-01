@@ -114,6 +114,11 @@ void Encoder::run(const QString &program, const QStringList &args, std::function
             return;
         }
         const QString error = QString::fromUtf8(process->readAllStandardError()).trimmed();
+        if (error.contains("Unknown encoder 'libx264'")) {
+            finish(Failed, {}, L("This ffmpeg has no x264 encoder: install the full version.",
+                                 "Ce ffmpeg n'a pas l'encodeur x264 : installe la version complète."));
+            return;
+        }
         finish(Failed, {}, error.isEmpty() ? L("ffmpeg stopped unexpectedly.", "ffmpeg s'est arrêté de façon inattendue.")
                                            : error.right(600));
     });

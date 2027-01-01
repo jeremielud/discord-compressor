@@ -1,0 +1,41 @@
+# Builds, tests and installs on the systems listed in the README.
+name: Portability
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ubuntu:24.04
+            setup: apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cmake make g++ qt6-base-dev qt6-svg-plugins ffmpeg || apt-get install -y --no-install-recommends cmake make g++ qt6-base-dev libqt6svg6 ffmpeg
+          - image: fedora:latest
+            setup: dnf install -y "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" && dnf install -y --allowerasing cmake gcc-c++ qt6-qtbase-devel qt6-qtsvg ffmpeg
+          - image: archlinux:latest
+            setup: pacman -Syu --noconfirm --needed cmake gcc make qt6-base qt6-svg ffmpeg
+          - image: ghcr.io/void-linux/void-glibc-full:latest
+            setup: xbps-install -Syu xbps && xbps-install -Syu && xbps-install -y cmake gcc make qt6-base-devel qt6-svg ffmpeg
+          - image: alpine:latest
+            setup: apk add cmake g++ make qt6-qtbase-dev qt6-qtsvg ffmpeg
+    name: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, test, install and start
+        env:
+          SETUP: ${{ matrix.setup }}
+        run: docker run --rm -e SETUP -v "$PWD:/src:ro" ${{ matrix.image }} sh -ec 'eval "$SETUP"; sh /src/.github/check.sh /src'
+
+  freebsd:
+    runs-on: ubuntu-latest
+    name: FreeBSD
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          prepare: pkg install -y cmake qt6-base qt6-svg ffmpeg
+          run: sh .github/check.sh "$PWD"

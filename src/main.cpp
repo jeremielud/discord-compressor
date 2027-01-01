@@ -12,7 +12,7 @@ int main(int argc, char *argv[])
     app.setApplicationDisplayName("Discord Compressor");
     app.setApplicationVersion(APP_VERSION);
     app.setDesktopFileName("discord-compressor");
-    app.setWindowIcon(QIcon::fromTheme("discord-compressor"));
+    app.setWindowIcon(QIcon::fromTheme("discord-compressor", QIcon(":/discord-compressor.svg")));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(L("Makes videos small enough for Discord.",

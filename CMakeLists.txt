@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(discord-compressor VERSION 1.0.0 LANGUAGES CXX)
+project(discord-compressor VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -18,6 +18,7 @@ target_compile_options(core PUBLIC -Wall -Wextra)
 
 add_executable(discord-compressor
   src/main.cpp src/mainwindow.cpp src/mainwindow.h src/dropzone.cpp src/dropzone.h)
+qt_add_resources(discord-compressor icon PREFIX / BASE data FILES data/discord-compressor.svg)
 target_link_libraries(discord-compressor PRIVATE core Qt6::Widgets)
 target_compile_definitions(discord-compressor PRIVATE APP_VERSION="${PROJECT_VERSION}")
 

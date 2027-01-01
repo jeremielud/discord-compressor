@@ -2,7 +2,7 @@
 
 [Français](README.fr.md)
 
-Drop a video, get an MP4 that fits under Discord's upload limit and looks as good as it can at that size. For Linux, written in C++ and Qt 6, powered by ffmpeg. The interface is in English or French, following your system.
+Drop a video, get an MP4 that fits under Discord's upload limit and looks as good as it can at that size. For Linux and FreeBSD, written in C++ and Qt 6, powered by ffmpeg. The interface is in English or French, following your system.
 
 ![A list of videos being compressed](docs/screenshot.png)
 
@@ -26,19 +26,31 @@ Download the `.deb` file from the [latest release](../../releases/latest), then 
 
     sudo apt install ./discord-compressor_*_amd64.deb
 
-### From source
+### Other Linux systems
 
-You need CMake, a C++17 compiler, Qt 6.4 or later, and ffmpeg with x264. On Debian or Ubuntu:
+Install ffmpeg, download the `.AppImage` file from the [latest release](../../releases/latest), make it executable and start it:
 
-    sudo apt install cmake g++ qt6-base-dev qt6-svg-plugins ffmpeg
+    chmod +x Discord_Compressor-x86_64.AppImage
+    ./Discord_Compressor-x86_64.AppImage
 
-Then:
+It needs a 64-bit PC and glibc 2.36 or later (2022). On Void musl and Alpine, build from source.
 
-    cmake -B build
-    cmake --build build
-    sudo cmake --install build
+### FreeBSD, or any system from source
 
-To run the tests: `ctest --test-dir build`.
+| System | Dependencies |
+|---|---|
+| Debian 13, Ubuntu 24.04 | `sudo apt install cmake g++ qt6-base-dev qt6-svg-plugins ffmpeg` |
+| Fedora | `sudo dnf install cmake gcc-c++ qt6-qtbase-devel qt6-qtsvg ffmpeg --allowerasing`, with [RPM Fusion](https://rpmfusion.org/Configuration) enabled |
+| Arch | `sudo pacman -S --needed cmake gcc make qt6-base qt6-svg ffmpeg` |
+| Void | `sudo xbps-install cmake gcc make qt6-base-devel qt6-svg ffmpeg` |
+| Alpine | `sudo apk add cmake g++ make qt6-qtbase-dev qt6-qtsvg ffmpeg` |
+| FreeBSD | `pkg install cmake qt6-base qt6-svg ffmpeg` |
+
+Then, in the source folder, run `./install.sh` to install in `~/.local`, or `./install.sh /usr/local` as an administrator.
+
+ffmpeg must include the x264 encoder. The one that comes with Fedora does not, hence RPM Fusion; on openSUSE, take it from Packman.
+
+To run the tests: `cmake -B build && cmake --build build && ctest --test-dir build`. They run on every system in this table each time the code changes.
 
 ## Usage
 

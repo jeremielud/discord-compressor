@@ -1,5 +1,5 @@
-# Builds and tests Discord Compressor on Debian 13. Pushing a tag such as v1.0.0 also publishes the .deb as a release.
-name: Debian package
+# Builds and tests Discord Compressor and makes the .deb and the AppImage. Pushing a tag such as v1.0.0 also publishes the packages as a release.
+name: Packages
 on:
   push:
     branches: [main]
@@ -8,8 +8,6 @@ jobs:
   deb:
     runs-on: ubuntu-latest
     container: debian:trixie
-    permissions:
-      contents: write
     steps:
       - name: Install build dependencies
         run: |
@@ -31,10 +29,55 @@ jobs:
         with:
           name: deb
           path: build/*.deb
+
+  appimage:
+    runs-on: ubuntu-latest
+    # The oldest system with Qt 6.4: the AppImage runs on anything more recent.
+    container: debian:bookworm
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: 1
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git curl file cmake ninja-build g++ qt6-base-dev libqt6svg6-dev ffmpeg desktop-file-utils patchelf
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+          DESTDIR="$PWD/AppDir" cmake --install build
+      - name: Package
+        run: |
+          for tool in linuxdeploy linuxdeploy-plugin-qt; do
+            curl -fsSLO "https://github.com/linuxdeploy/$tool/releases/download/continuous/$tool-x86_64.AppImage"
+            chmod +x "$tool-x86_64.AppImage"
+          done
+          export QMAKE=/usr/bin/qmake6 EXTRA_QT_MODULES=svg EXTRA_PLATFORM_PLUGINS=libqoffscreen.so
+          export LDAI_OUTPUT=Discord_Compressor-x86_64.AppImage OUTPUT=Discord_Compressor-x86_64.AppImage
+          ./linuxdeploy-x86_64.AppImage --appdir AppDir --plugin qt --output appimage
+          QT_QPA_PLATFORM=offscreen ./Discord_Compressor-x86_64.AppImage --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage
+          path: Discord_Compressor-x86_64.AppImage
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [deb, appimage]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
       - name: Publish the release
-        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "${GITHUB_REF_NAME#v}" = "$(dpkg-deb -f build/*.deb Version)"
-          gh release create "$GITHUB_REF_NAME" build/*.deb --repo "$GITHUB_REPOSITORY" --title "Discord Compressor ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+          test "${GITHUB_REF_NAME#v}" = "$(dpkg-deb -f out/*.deb Version)"
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --title "Discord Compressor ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md

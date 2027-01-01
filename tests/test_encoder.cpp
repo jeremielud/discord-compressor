@@ -71,6 +71,11 @@ private slots:
     }
     void hdr()
     {
+        QProcess list;
+        list.start("ffmpeg", {"-hide_banner", "-encoders"});
+        list.waitForFinished();
+        if (!list.readAllStandardOutput().contains("libx265"))
+            QSKIP("no x265 to make an HDR source");
         const QString in = make("hdr.mkv", noise("320x180", 2) + QStringList{"-pix_fmt", "yuv420p10le", "-c:v", "libx265", "-x265-params",
             "log-level=none:colorprim=bt2020:transfer=smpte2084:colormatrix=bt2020nc", "-crf", "10",
             "-color_primaries", "bt2020", "-color_trc", "smpte2084", "-colorspace", "bt2020nc"});

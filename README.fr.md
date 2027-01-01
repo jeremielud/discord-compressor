@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Dépose une vidéo, récupère un MP4 qui passe sous la limite d'envoi de Discord, aussi beau que possible à cette taille. Pour Linux, écrit en C++ et Qt 6, avec ffmpeg. L'interface est en français ou en anglais, selon la langue du système.
+Dépose une vidéo, récupère un MP4 qui passe sous la limite d'envoi de Discord, aussi beau que possible à cette taille. Pour Linux et FreeBSD, écrit en C++ et Qt 6, avec ffmpeg. L'interface est en français ou en anglais, selon la langue du système.
 
 ![Une liste de vidéos en cours de compression](docs/screenshot.png)
 
@@ -26,19 +26,29 @@ Télécharge le fichier `.deb` de la [dernière version](../../releases/latest),
 
     sudo apt install ./discord-compressor_*_amd64.deb
 
-### Depuis les sources
+### Autres Linux
 
-Il faut CMake, un compilateur C++17, Qt 6.4 ou plus récent, et ffmpeg avec x264. Sous Debian ou Ubuntu :
+Installe ffmpeg, télécharge le fichier `.AppImage` de la [dernière version](../../releases/latest), rends-le exécutable et lance-le :
 
-    sudo apt install cmake g++ qt6-base-dev qt6-svg-plugins ffmpeg
+    chmod +x Discord_Compressor-x86_64.AppImage
+    ./Discord_Compressor-x86_64.AppImage
 
-Puis :
+Il faut un PC 64 bits et glibc 2.36 ou plus récente (2022). Sous Void musl et Alpine, compile depuis les sources.
 
-    cmake -B build
-    cmake --build build
-    sudo cmake --install build
+### FreeBSD, ou tout système depuis les sources
 
-Pour lancer les tests : `ctest --test-dir build`.
+| Système | Dépendances |
+|---|---|
+| Debian 13, Ubuntu 24.04 | `sudo apt install cmake g++ qt6-base-dev qt6-svg-plugins ffmpeg` |
+| Fedora | `sudo dnf install cmake gcc-c++ qt6-qtbase-devel qt6-qtsvg ffmpeg --allowerasing`, avec [RPM Fusion](https://rpmfusion.org/Configuration) activé |
+| Arch | `sudo pacman -S --needed cmake gcc make qt6-base qt6-svg ffmpeg` |
+| Void | `sudo xbps-install cmake gcc make qt6-base-devel qt6-svg ffmpeg` |
+| Alpine | `sudo apk add cmake g++ make qt6-qtbase-dev qt6-qtsvg ffmpeg` |
+| FreeBSD | `pkg install cmake qt6-base qt6-svg ffmpeg` |
+
+Puis, dans le dossier des sources, lance `./install.sh` pour installer dans `~/.local`, ou `./install.sh /usr/local` en administrateur.
+
+ffmpeg doit contenir l'encodeur x264. Celui de Fedora ne l'a pas, d'où RPM Fusion ; sous openSUSE, prends celui de Packman.
 
 ## À savoir
 
