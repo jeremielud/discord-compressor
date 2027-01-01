@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Discord Compressor
+GenericName=Video Compressor
+GenericName[fr]=Compresseur de vidéos
+Comment=Make videos small enough for Discord
+Comment[fr]=Réduire les vidéos pour qu'elles passent sur Discord
+Exec=discord-compressor %F
+Icon=discord-compressor
+Terminal=false
+Categories=AudioVideo;Video;Qt;
+Keywords=video;compress;discord;mp4;ffmpeg;
+MimeType=video/mp4;video/x-matroska;video/quicktime;video/webm;video/x-msvideo;video/mp2t;
+StartupWMClass=discord-compressor

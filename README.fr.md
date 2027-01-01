@@ -1,0 +1,51 @@
+# Discord Compressor
+
+[English](README.md)
+
+Dépose une vidéo, récupère un MP4 qui passe sous la limite d'envoi de Discord, aussi beau que possible à cette taille. Pour Linux, écrit en C++ et Qt 6, avec ffmpeg. L'interface est en français ou en anglais, selon la langue du système.
+
+![Une liste de vidéos en cours de compression](docs/screenshot.png)
+
+## Fonctions
+
+- **Passe à chaque fois** : la taille est vérifiée après l'encodage, et la vidéo est réencodée si elle dépasse
+- **Limites prêtes** : 20 Mo (compte gratuit), 50 Mo, 100 Mo, 500 Mo, ou la taille de ton choix
+- **Définition adaptée au débit** : les longues vidéos sont réduites, et passées à 30 images par seconde si besoin, au lieu de se couvrir de blocs
+- **Lisible dans la discussion** : H.264 et AAC, même à partir d'une source 10 bits ou HDR
+- **Plusieurs vidéos à la fois** : dépose-les toutes, elles sont compressées l'une après l'autre
+- **Directement dans Discord** : glisse la vidéo terminée dans la discussion, ou copie le fichier et colle-le
+- **Privé** : tout se passe sur ton ordinateur, et les métadonnées comme la position GPS sont retirées
+
+L'original n'est jamais modifié. Le résultat est enregistré à côté, sous le nom `nom_discord.mp4`.
+
+## Installation
+
+### Debian 13
+
+Télécharge le fichier `.deb` de la [dernière version](../../releases/latest), puis lance ceci dans le dossier où il se trouve :
+
+    sudo apt install ./discord-compressor_*_amd64.deb
+
+### Depuis les sources
+
+Il faut CMake, un compilateur C++17, Qt 6.4 ou plus récent, et ffmpeg avec x264. Sous Debian ou Ubuntu :
+
+    sudo apt install cmake g++ qt6-base-dev qt6-svg-plugins ffmpeg
+
+Puis :
+
+    cmake -B build
+    cmake --build build
+    sudo cmake --install build
+
+Pour lancer les tests : `ctest --test-dir build`.
+
+## À savoir
+
+- Seule la première piste audio est gardée. Dans OBS, enregistre le mélange complet sur la piste 1.
+- Les sous-titres ne sont pas gardés.
+- À 20 Mo, une vidéo de plus de 30 minutes environ est refusée : il n'en resterait rien de regardable.
+
+## Licence
+
+[BSD 2 clauses](LICENSE). Ce projet n'est ni affilié à Discord ni approuvé par Discord.

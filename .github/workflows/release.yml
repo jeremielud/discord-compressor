@@ -1,0 +1,40 @@
+# Builds and tests Discord Compressor on Debian 13. Pushing a tag such as v1.0.0 also publishes the .deb as a release.
+name: Debian package
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+jobs:
+  deb:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    permissions:
+      contents: write
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git gh file dpkg-dev cmake ninja-build g++ qt6-base-dev desktop-file-utils ffmpeg
+      - uses: actions/checkout@v4
+      - name: Build
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Package
+        run: cd build && cpack -G DEB
+      - name: Install the package and start it
+        run: |
+          apt-get install -y --no-install-recommends ./build/*.deb
+          desktop-file-validate /usr/share/applications/discord-compressor.desktop
+          QT_QPA_PLATFORM=offscreen discord-compressor --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: build/*.deb
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "${GITHUB_REF_NAME#v}" = "$(dpkg-deb -f build/*.deb Version)"
+          gh release create "$GITHUB_REF_NAME" build/*.deb --repo "$GITHUB_REPOSITORY" --title "Discord Compressor ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
