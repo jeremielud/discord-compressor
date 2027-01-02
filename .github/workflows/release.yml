@@ -2,7 +2,7 @@
 name: Packages
 on:
   push:
-    branches: [main, windows]
+    branches: [main]
     tags: ['v*']
 jobs:
   deb:
