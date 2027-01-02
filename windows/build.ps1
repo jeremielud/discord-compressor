@@ -49,7 +49,11 @@ Run "$env:ProgramFiles\Git\bin\sh.exe" .github/test.sh build
 
 # Gather the program and everything it needs
 Copy-Item build\discord-compressor.exe $app
-Run windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw --no-system-dxc-compiler --skip-plugin-types tls,networkinformation,generic --no-compiler-runtime "$app\discord-compressor.exe"
+Run windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw --no-compiler-runtime "$app\discord-compressor.exe"
+# Network, touch drivers and shader compilers: not used here
+foreach ($name in 'tls', 'networkinformation', 'generic', 'Qt6Network.dll', 'dxcompiler.dll', 'dxil.dll') {
+    if (Test-Path "$app\$name") { Remove-Item -Recurse "$app\$name" }
+}
 if (!(Test-Path "$app\imageformats\qsvg.dll")) { throw 'the SVG plugin is missing' }
 Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC*.CRT\*.dll" $app
 Copy-Item "$ffmpeg\bin\ffmpeg.exe", "$ffmpeg\bin\ffprobe.exe" $app
