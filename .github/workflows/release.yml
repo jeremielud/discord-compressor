@@ -75,6 +75,27 @@ jobs:
             Write-Output "::error::$_%0A$((Get-Content log.txt -Tail 30) -join '%0A')"
             exit 1
           }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/*.exe
+            dist/*.zip
+
+  # Windows Server 2022 is built like Windows 10, and 2025 like Windows 11.
+  windows-install:
+    needs: windows
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: dist
       - name: Install, compress a video and uninstall
         shell: pwsh
         run: |
@@ -86,18 +107,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screen-windows
+          name: screen-${{ matrix.os }}
           path: screen.png
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows
-          path: |
-            dist/*.exe
-            dist/*.zip
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [deb, appimage, windows]
+    needs: [deb, appimage, windows, windows-install]
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -2,7 +2,7 @@
 
 [Français](README.fr.md)
 
-Drop a video, get an MP4 that fits under Discord's upload limit and looks as good as it can at that size. For Linux and FreeBSD, written in C++ and Qt 6, powered by ffmpeg. The interface is in English or French, following your system.
+Drop a video, get an MP4 that fits under Discord's upload limit and looks as good as it can at that size. For Windows, Linux and FreeBSD, written in C++ and Qt 6, powered by ffmpeg. The interface is in English or French, following your system.
 
 ![A list of videos being compressed](docs/screenshot.png)
 
@@ -19,6 +19,12 @@ Drop a video, get an MP4 that fits under Discord's upload limit and looks as goo
 Your original is never modified. The result is saved next to it as `name_discord.mp4`.
 
 ## Install
+
+### Windows 10 and 11
+
+Download the file ending in `windows-setup.exe` from the [latest release](../../releases/latest) and run it. ffmpeg is included, and no administrator rights are needed. To use it without installing, take the `windows-portable.zip` file instead, extract it and start `discord-compressor.exe`.
+
+The program is not signed, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**. It needs 64-bit Windows 10 version 1809 or later.
 
 ### Debian 13
 
@@ -50,7 +56,9 @@ Then, in the source folder, run `./install.sh` to install in `~/.local`, or `./i
 
 ffmpeg 5.1 or later is needed, with the x264 encoder. The one that comes with Fedora does not, hence RPM Fusion; on openSUSE, take it from Packman.
 
-To run the tests: `cmake -B build && cmake --build build && ctest --test-dir build`. They run on every system in this table each time the code changes.
+On Windows, `windows\build.ps1` downloads Qt and ffmpeg, builds, tests, and makes the installer. It needs Visual Studio 2022, CMake, Ninja, Python, Inno Setup 6, 7-Zip and Git.
+
+To run the tests: `cmake -B build && cmake --build build && ctest --test-dir build`. They run on Windows and on every system in this table each time the code changes.
 
 ## Usage
 
@@ -77,4 +85,4 @@ Megabytes are counted as 1,000,000 bytes, so the result fits whichever way Disco
 
 ## License
 
-[BSD 2-Clause](LICENSE). This project is not affiliated with or endorsed by Discord.
+[BSD 2-Clause](LICENSE). This project is not affiliated with or endorsed by Discord. The Windows packages include ffmpeg (GPL 3) and Qt (LGPL 3): see [THIRD-PARTY.txt](windows/THIRD-PARTY.txt).

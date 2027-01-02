@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Dépose une vidéo, récupère un MP4 qui passe sous la limite d'envoi de Discord, aussi beau que possible à cette taille. Pour Linux et FreeBSD, écrit en C++ et Qt 6, avec ffmpeg. L'interface est en français ou en anglais, selon la langue du système.
+Dépose une vidéo, récupère un MP4 qui passe sous la limite d'envoi de Discord, aussi beau que possible à cette taille. Pour Windows, Linux et FreeBSD, écrit en C++ et Qt 6, avec ffmpeg. L'interface est en français ou en anglais, selon la langue du système.
 
 ![Une liste de vidéos en cours de compression](docs/screenshot.png)
 
@@ -19,6 +19,12 @@ Dépose une vidéo, récupère un MP4 qui passe sous la limite d'envoi de Discor
 L'original n'est jamais modifié. Le résultat est enregistré à côté, sous le nom `nom_discord.mp4`.
 
 ## Installation
+
+### Windows 10 et 11
+
+Télécharge le fichier qui finit par `windows-setup.exe` dans la [dernière version](../../releases/latest) et lance-le. ffmpeg est inclus, et les droits d'administrateur ne sont pas nécessaires. Pour l'utiliser sans l'installer, prends plutôt le fichier `windows-portable.zip`, décompresse-le et lance `discord-compressor.exe`.
+
+Le programme n'est pas signé : Windows peut afficher « Windows a protégé votre ordinateur ». Clique sur **Informations complémentaires**, puis **Exécuter quand même**. Il faut Windows 10 version 1809 ou plus récent, en 64 bits.
 
 ### Debian 13
 
@@ -59,4 +65,4 @@ Il faut ffmpeg 5.1 ou plus récent, avec l'encodeur x264. Celui de Fedora ne l'a
 
 ## Licence
 
-[BSD 2 clauses](LICENSE). Ce projet n'est ni affilié à Discord ni approuvé par Discord.
+[BSD 2 clauses](LICENSE). Ce projet n'est ni affilié à Discord ni approuvé par Discord. Les paquets Windows contiennent ffmpeg (GPL 3) et Qt (LGPL 3) : voir [THIRD-PARTY.txt](windows/THIRD-PARTY.txt).
