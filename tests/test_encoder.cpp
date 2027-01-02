@@ -26,7 +26,7 @@ class TestEncoder : public QObject
         QProcess p;
         p.start("ffprobe", {"-v", "error", "-show_entries", entries, "-of", "default=nw=1", path});
         p.waitForFinished();
-        return p.readAllStandardOutput();
+        return QString::fromUtf8(p.readAllStandardOutput()).remove('\r');
     }
     struct Result { Encoder::Outcome outcome; QString path, message; };
     static Result encode(const QString &input, qint64 limit)

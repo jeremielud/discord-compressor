@@ -1,0 +1,14 @@
+Discord Compressor for Windows comes with these programs, unmodified:
+
+ffmpeg 9.1 (ffmpeg.exe, ffprobe.exe), "essentials" build by Gyan Doshi, GNU GPL version 3.
+  License and build details: ffmpeg-LICENSE.txt, ffmpeg-README.txt
+  Source code: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+  Builds: https://www.gyan.dev/ffmpeg/builds/
+  Discord Compressor starts ffmpeg as a separate program. You can replace both files with another build.
+
+Qt 6.8.3 (Qt6*.dll and the plugin folders), GNU LGPL version 3.
+  License: https://www.gnu.org/licenses/lgpl-3.0.html
+  Source code: https://download.qt.io/archive/qt/6.8/6.8.3/single/
+  You can replace these files with your own build of Qt.
+
+Microsoft Visual C++ runtime (msvcp140*.dll, vcruntime140*.dll), redistributed under the Visual Studio license.

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(discord-compressor VERSION 1.1.0 LANGUAGES CXX)
+project(discord-compressor VERSION 1.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,13 +14,22 @@ find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets)
 add_library(core STATIC src/encoder.cpp src/encoder.h src/plan.cpp src/plan.h src/lang.h)
 target_include_directories(core PUBLIC src)
 target_link_libraries(core PUBLIC Qt6::Core)
-target_compile_options(core PUBLIC -Wall -Wextra)
+if(NOT MSVC)
+  target_compile_options(core PUBLIC -Wall -Wextra)
+endif()
 
 add_executable(discord-compressor
   src/main.cpp src/mainwindow.cpp src/mainwindow.h src/dropzone.cpp src/dropzone.h)
 qt_add_resources(discord-compressor icon PREFIX / BASE data FILES data/discord-compressor.svg)
 target_link_libraries(discord-compressor PRIVATE core Qt6::Widgets)
 target_compile_definitions(discord-compressor PRIVATE APP_VERSION="${PROJECT_VERSION}")
+
+if(WIN32)
+  enable_language(RC)
+  configure_file(windows/app.rc.in app.rc @ONLY)
+  target_sources(discord-compressor PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/app.rc)
+  set_target_properties(discord-compressor PROPERTIES WIN32_EXECUTABLE ON)
+endif()
 
 install(TARGETS discord-compressor RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES data/discord-compressor.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

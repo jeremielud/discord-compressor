@@ -1,6 +1,7 @@
 #include "encoder.h"
 #include "lang.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -8,6 +9,23 @@
 
 namespace {
 constexpr int kMaxAttempts = 4;
+
+QString findTool(const QString &name)
+{
+#ifdef Q_OS_WIN
+    // The Windows package comes with its own ffmpeg, next to the program.
+    const QString bundled = QStandardPaths::findExecutable(name, {QCoreApplication::applicationDirPath()});
+    if (!bundled.isEmpty())
+        return bundled;
+#endif
+    return QStandardPaths::findExecutable(name);
+}
+
+// Permissions do not tell the whole story, least of all on Windows: try.
+bool canCreate(const QString &path)
+{
+    return QFile(path).open(QIODevice::WriteOnly);
+}
 }
 
 Encoder::Encoder(QObject *parent)
@@ -47,8 +65,8 @@ void Encoder::start(const QString &input, qint64 maxBytes)
     m_pass = 0;
     m_toneMap = NoToneMap;
 
-    m_ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
-    const QString ffprobe = QStandardPaths::findExecutable(QStringLiteral("ffprobe"));
+    m_ffmpeg = findTool(QStringLiteral("ffmpeg"));
+    const QString ffprobe = findTool(QStringLiteral("ffprobe"));
     if (m_ffmpeg.isEmpty() || ffprobe.isEmpty()) {
         finish(Failed, {}, L("ffmpeg is not installed.", "ffmpeg n'est pas installé."));
         return;
@@ -72,7 +90,7 @@ void Encoder::start(const QString &input, qint64 maxBytes)
         m_passLogs = std::make_unique<QTemporaryDir>();
         m_output = outputPathFor(m_input);
         m_partial = m_output + QStringLiteral(".part");
-        if (!m_passLogs->isValid() || !QFileInfo(QFileInfo(m_output).path()).isWritable()) {
+        if (!m_passLogs->isValid() || !canCreate(m_partial)) {
             m_partial.clear();
             finish(Failed, {}, L("Cannot write to this folder.", "Impossible d'écrire dans ce dossier."));
             return;
